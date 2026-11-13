@@ -5,6 +5,7 @@ import os
 import subprocess
 from pathlib import Path
 from typing import Any
+from urllib.request import Request, urlopen
 
 from openai import AsyncOpenAI
 from openai.types.responses import FunctionToolParam
@@ -32,6 +33,22 @@ class EscoatsAgent:
                     },
                 },
                 "required": ["command"],
+            },
+        },
+        {
+            "type": "function",
+            "name": "web_search",
+            "description": "Search the web with Tavily and return the results.",
+            "strict": False,
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "The search query.",
+                    },
+                },
+                "required": ["query"],
             },
         },
     ]
@@ -103,14 +120,41 @@ class EscoatsAgent:
             case "run_shell_command":
                 command: str = args["command"]
                 return self.run_shell_command(command, context)
+            case "web_search":
+                query: str = args["query"]
+                return self.web_search(query)
             case _:
                 return "no tool called"
 
+    def web_search(self, query: str) -> str:
+        """Search the web using Tavily's HTTP API."""
+        api_key = os.environ.get("TAVILY_API_KEY")
+        if not api_key:
+            return json.dumps({"error": "TAVILY_API_KEY is not set"})
+
+        request = Request(
+            "https://api.tavily.com/search",
+            data=json.dumps({"query": query}).encode(),
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urlopen(request, timeout=30) as response:
+                return response.read().decode()
+        except (OSError, UnicodeError) as error:
+            return json.dumps({"error": str(error)})
+
     def read_file(self, filename: str) -> str:
-        """Read a file and return its contents."""
-        with open(filename) as f:
-            contents = f.read()
-        return contents
+        """Read a file and return its contents, or a JSON error on failure."""
+        try:
+            with open(filename) as f:
+                contents = f.read()
+            return contents
+        except (OSError, UnicodeError) as error:
+            return json.dumps({"error": str(error)})
 
     def write_file(self, filename: str, contents: str) -> str:
         """Write to a file and return its full contents afterwards."""
