@@ -140,3 +140,28 @@ def test_web_search_is_exposed_to_agent(monkeypatch: pytest.MonkeyPatch) -> None
     assert any(tool["name"] == "web_search" for tool in agent.tools)
     result = agent.call_function("web_search", {"query": "test"}, RunContext(cwd=Path.cwd()))
     assert json.loads(result) == {"error": "TAVILY_API_KEY is not set"}
+
+
+def test_call_function_prints_readable_tool_summary(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    source = tmp_path / "example.txt"
+    source.write_text("contents")
+
+    EscoatsAgent().call_function("read_file", {"filename": source.name}, RunContext(cwd=tmp_path))
+
+    assert capsys.readouterr().out == 'read_file("example.txt")\n'
+
+
+def test_tool_summary_omits_large_arguments(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    EscoatsAgent().call_function(
+        "write_file",
+        {"filename": "result.txt", "contents": "sensitive or very long contents" * 20},
+        RunContext(cwd=tmp_path),
+    )
+
+    assert capsys.readouterr().out == 'write_file("result.txt")\n'

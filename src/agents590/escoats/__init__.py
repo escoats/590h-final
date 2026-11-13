@@ -14,6 +14,24 @@ from agents590.contracts import RunContext
 from agents590.escoats.atif import AtifRecorder
 from agents590.provider import UNCOpenAISettings
 
+_TOOL_ARGUMENT_PREVIEW_LENGTH = 80
+
+
+def _tool_call_summary(name: str, args: dict[str, Any]) -> str:
+    """Return a compact, readable summary of a tool call."""
+    preferred_keys = ("query", "filename", "command")
+    argument = next(
+        (args[key] for key in preferred_keys if key in args),
+        next(iter(args.values()), None),
+    )
+    if argument is None:
+        return f"{name}()"
+
+    preview = str(argument)
+    if len(preview) > _TOOL_ARGUMENT_PREVIEW_LENGTH:
+        preview = f"{preview[: _TOOL_ARGUMENT_PREVIEW_LENGTH - 3]}..."
+    return f"{name}({json.dumps(preview)})"
+
 
 class EscoatsAgent:
     """Scaffold for a model/tool loop using the shared standalone interface."""
@@ -109,6 +127,7 @@ class EscoatsAgent:
 
     def call_function(self, name: str, args: dict[str, Any], context: RunContext) -> str:
         """Call the specified function and return its result."""
+        print(_tool_call_summary(name, args), flush=True)
         match name:
             case "read_file":
                 filename: str = args["filename"]
