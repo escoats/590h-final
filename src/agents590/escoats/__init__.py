@@ -30,7 +30,7 @@ def _tool_call_summary(name: str, args: dict[str, Any]) -> str:
     preview = str(argument)
     if len(preview) > _TOOL_ARGUMENT_PREVIEW_LENGTH:
         preview = f"{preview[: _TOOL_ARGUMENT_PREVIEW_LENGTH - 3]}..."
-    return f"{name}({json.dumps(preview)})"
+    return f"- {name}({json.dumps(preview)})"
 
 
 class EscoatsAgent:
