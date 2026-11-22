@@ -69,6 +69,42 @@ class EscoatsAgent:
                 "required": ["query"],
             },
         },
+        {
+            "type": "function",
+            "name": "read_file",
+            "description": "Read a file",
+            "strict": False,
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "filename": {
+                        "type": "string",
+                        "description": "Name of the file to be read",
+                    },
+                },
+                "required": ["filename"],
+            },
+        },
+        {
+            "type": "function",
+            "name": "write_file",
+            "description": "Write to a file.",
+            "strict": False,
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "filename": {
+                        "type": "string",
+                        "description": "Name of the file to be written to",
+                    },
+                    "contents": {
+                        "type": "string",
+                        "description": "Text to write to the file",
+                    },
+                },
+                "required": ["filename", "contents"],
+            },
+        },
     ]
 
     def provider_settings(self, context: RunContext) -> UNCOpenAISettings:
