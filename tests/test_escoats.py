@@ -151,7 +151,7 @@ def test_call_function_prints_readable_tool_summary(
 
     EscoatsAgent().call_function("read_file", {"filename": source.name}, RunContext(cwd=tmp_path))
 
-    assert capsys.readouterr().out == 'read_file("example.txt")\n'
+    assert capsys.readouterr().out == '- read_file("example.txt")\n'
 
 
 def test_tool_summary_omits_large_arguments(
@@ -164,4 +164,4 @@ def test_tool_summary_omits_large_arguments(
         RunContext(cwd=tmp_path),
     )
 
-    assert capsys.readouterr().out == 'write_file("result.txt")\n'
+    assert capsys.readouterr().out == '- write_file("result.txt")\n'
