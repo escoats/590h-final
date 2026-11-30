@@ -44,5 +44,7 @@ class EscoatsAgent:
             reason = "completed"
             return result
         finally:
-            await client.close()
-            runtime.finish(reason)
+            try:
+                runtime.finish(reason)
+            finally:
+                await client.close()
