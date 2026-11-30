@@ -14,8 +14,6 @@ agents590 = "agents590.cli:main"
 openai-smoke = "agents590.smoke:main"
 
 [project.entry-points."agents590.agents"]
-krisj_starter = "agents590.krisj_starter:StarterAgent"
-krisj_echo = "agents590.krisj_echo:EchoAgent"
 escoats = "agents590.escoats:EscoatsAgent"
 charlotte_team = "agents590.charlotte_team:TeamAgent"
 

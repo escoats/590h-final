@@ -10,24 +10,23 @@ owns Harbor tasks and adapters. Harbor is not a dependency of this package.
 ```sh
 uv sync --locked
 uv run agents590 --list
-uv run agents590 krisj_echo -i "Hello from the CLI"
-uv run python -m agents590 krisj_echo --instruction "The same shared entry point"
+uv run agents590 escoats -i "Hello from the CLI"
+uv run python -m agents590 escoats --instruction "The same shared entry point"
 ```
 
 `-i` / `--instruction` passes one instruction. `--cwd` selects an existing working
 directory, `--model` overrides the agent's model, and `--env-file` explicitly loads
 configuration without overriding variables already exported in the shell.
 
-The `krisj_echo` agent returns the instruction without tools or API requests. The
-`krisj_starter` agent is the migrated course scaffold: its model/tool loop intentionally
-raises `NotImplementedError` until implemented. Its settings already support
-per-run model overrides through `RunContext.model`.
+`escoats` is the single generalist agent; `charlotte_team` runs the planner,
+executor and reviewer workflow. Both make model requests and support per-run
+model overrides through `RunContext.model`. Configure credentials before running.
 
 For use outside this checkout:
 
 ```sh
 uv tool install --editable /absolute/path/to/590_agents
-agents590 krisj_echo -i "An instruction from another project"
+agents590 escoats -i "An instruction from another project"
 ```
 
 Changes to implementation source are picked up by new invocations. Reinstall or
@@ -52,11 +51,10 @@ packages to register additional agents. Duplicate names produce an error.
 ```sh
 cp .env.example .env
 # Fill in your UNC subscription key and an enabled deployment alias.
-uv run agents590 krisj_starter --env-file .env --model openai/YOUR_DEPLOYMENT -i "..."
+uv run agents590 escoats --env-file .env --model openai/YOUR_DEPLOYMENT -i "..."
 ```
 
-The coding loop remains a scaffold. To explicitly make one billable connectivity
-request through the migrated smoke command, run `make smoke`.
+To make one billable connectivity request before running an agent, run `make smoke`.
 
 | Setting | Azure alias (takes precedence) | Meaning |
 | --- | --- | --- |
@@ -95,12 +93,12 @@ The sibling `evals/` repository supplies the generic installed-agent adapter:
 
 ```sh
 cd ../evals
-make agent AGENT=krisj_echo
+make agent AGENT=charlotte_team
 make agent AGENT=my-agent MODEL=openai/YOUR_DEPLOYMENT ENV_FILE=../590_agents/.env
 ```
 
-The second command requires that agent to be registered and implemented and may
-make billable model requests. The adapter uploads a source snapshot containing
+Both commands run model-backed agents and may make billable model requests.
+The selected agent must be registered and implemented. The adapter uploads a source snapshot containing
 the package metadata, README, and `src/`, installs its locked runtime dependencies in an isolated sandbox
 virtual environment, and invokes `python -m agents590 <agent> -i <instruction>`.
 Credentials are read from the explicit environment file on the host and passed

@@ -4,6 +4,8 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -18,23 +20,23 @@ def test_module_and_console_entrypoints_work_outside_project(tmp_path: Path) -> 
     ]
     for command in commands:
         result = subprocess.run(
-            [*command, "krisj_echo", "-i", "a one-line instruction"],
+            [*command, "--list"],
             cwd=tmp_path,
             check=True,
             capture_output=True,
             text=True,
         )
-        assert result.stdout == "a one-line instruction\n"
+        assert {"escoats", "charlotte_team"}.issubset(result.stdout.splitlines())
 
 
 def test_list_uses_registered_agent_entrypoints(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["--list"]) == 0
     names = capsys.readouterr().out.splitlines()
-    assert {"krisj_starter", "krisj_echo"}.issubset(names)
+    assert {"escoats", "charlotte_team"}.issubset(names)
     assert names == sorted(names)
 
 
-@pytest.mark.parametrize("arguments", [[], ["krisj_echo"], ["krisj_echo", "-i", "  "]])
+@pytest.mark.parametrize("arguments", [[], ["escoats"], ["escoats", "-i", "  "]])
 def test_instruction_is_required(arguments: list[str]) -> None:
     with pytest.raises(SystemExit) as error:
         cli.main(arguments)
@@ -80,19 +82,17 @@ def test_cli_passes_instruction_workdir_and_model_to_the_selected_agent(
     assert capsys.readouterr().out == "completed\n"
 
 
-def test_starter_scaffold_fails_explicitly(capsys: pytest.CaptureFixture[str]) -> None:
-    assert cli.main(["krisj_starter", "-i", "test"]) == 1
-    assert "Implement the UNC Azure model/tool loop" in capsys.readouterr().err
-
-
 def test_explicit_env_file_preserves_exported_environment(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(
+        cli, "create_agent", lambda name: SimpleNamespace(run=AsyncMock(return_value="done"))
+    )
     env_file = tmp_path / ".env"
     env_file.write_text("AGENTS590_TEST_VALUE=from-file\nAGENTS590_NEW_VALUE=new\n")
     monkeypatch.setenv("AGENTS590_TEST_VALUE", "from-shell")
     monkeypatch.delenv("AGENTS590_NEW_VALUE", raising=False)
-    assert cli.main(["krisj_echo", "-i", "test", "--env-file", str(env_file)]) == 0
+    assert cli.main(["escoats", "-i", "test", "--env-file", str(env_file)]) == 0
     assert os.environ["AGENTS590_TEST_VALUE"] == "from-shell"
     assert os.environ["AGENTS590_NEW_VALUE"] == "new"
 
@@ -100,5 +100,5 @@ def test_explicit_env_file_preserves_exported_environment(
 @pytest.mark.parametrize("option", ["--cwd", "--env-file"])
 def test_missing_paths_fail_before_loading_an_agent(tmp_path: Path, option: str) -> None:
     with pytest.raises(SystemExit) as error:
-        cli.main(["krisj_echo", "-i", "test", option, str(tmp_path / "missing")])
+        cli.main(["escoats", "-i", "test", option, str(tmp_path / "missing")])
     assert error.value.code == 2

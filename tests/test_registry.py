@@ -8,15 +8,20 @@ import pytest
 
 from agents590 import registry
 from agents590.contracts import RunContext
+from agents590.escoats import EscoatsAgent
 
 
 def test_an_additional_registered_name_uses_the_same_contract(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    async def fake_run(self: EscoatsAgent, instruction: str, context: RunContext) -> str:
+        return instruction
+
+    monkeypatch.setattr(EscoatsAgent, "run", fake_run)
     points = [
         EntryPoint(
             name="custom-agent",
-            value="agents590.krisj_echo:EchoAgent",
+            value="agents590.escoats:EscoatsAgent",
             group=registry.ENTRY_POINT_GROUP,
         )
     ]
@@ -32,7 +37,7 @@ def test_an_additional_registered_name_uses_the_same_contract(
 
 def test_duplicate_agent_names_fail_explicitly(monkeypatch: pytest.MonkeyPatch) -> None:
     point = EntryPoint(
-        name="duplicate", value="agents590.krisj_echo:EchoAgent", group=registry.ENTRY_POINT_GROUP
+        name="duplicate", value="agents590.escoats:EscoatsAgent", group=registry.ENTRY_POINT_GROUP
     )
     monkeypatch.setattr(registry, "entry_points", lambda **kwargs: [point, point])
     with pytest.raises(ValueError, match="Multiple installed packages"):
