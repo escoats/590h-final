@@ -106,3 +106,39 @@ virtual environment, and invokes `python -m agents590 <agent> -i <instruction>`.
 Credentials are read from the explicit environment file on the host and passed
 as process environment values; the file itself is not uploaded. New agents need
 no new Harbor adapter.
+
+## Shared runtime and three-role team
+
+`escoats` and `charlotte_team` are independent agent implementations that compose
+`AgentTools` (shared tool definitions and execution) and `AgentRuntime` (model loop,
+role histories and logging). Neither agent inherits from the other. Provider
+configuration stays in `UNCOpenAISettings`; the shared CLI still owns selection,
+arguments and environment loading.
+
+Both agents use the same resumable model/tool runtime. The team
+runs planner → executor → reviewer, with up to two executor repair cycles. Each
+role retains its own history. Handoffs are validated JSON objects. Only the
+executor can write files or run shell commands; the planner and reviewer can
+read files and search the web. The reviewer relies on the executor's recorded
+validation results and can request additional checks. Approval is an internal
+judgment, not an external benchmark success result. Invalid handoffs fail the run.
+
+```sh
+uv run agents590 charlotte_team --env-file .env --model openai/YOUR_DEPLOYMENT -i "Your task"
+AGENTS590_METRICS_PATH=/tmp/team-metrics.jsonl uv run agents590 charlotte_team -i "Your task"
+```
+
+Optional `AGENTS590_METRICS_PATH` appends JSONL events grouped by a unique run ID:
+model calls (role, elapsed seconds, input/output/cached tokens), tool results,
+handoffs, reviews, errors, and run totals with termination reason. Missing usage
+is recorded as null and counted in totals rather than treated as measured zero.
+Input counts include cached tokens; output usage includes any provider-reported
+reasoning tokens. Run time includes model requests, tools and orchestration;
+model-call time excludes tools. No token ceiling or overall deadline is enforced.
+Existing per-request and shell timeouts remain. Logs contain task/tool contents;
+choose a private output location outside the evaluated workspace.
+
+`AGENTS590_ATIF_PATH` still writes a trajectory for either agent, now with role
+metadata. Research metrics and trajectory files are independent. A run ending at
+the repair limit returns status `repair_limit`, not approval. Use the sibling
+evaluation repository to determine actual task success.
