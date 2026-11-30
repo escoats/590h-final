@@ -1,0 +1,13 @@
+# also had to create amd64-compose.yaml in agent_evals directory
+
+cd ../agent_evals
+DOCKER_DEFAULT_PLATFORM=linux/amd64 \
+uv run --locked harbor run \
+  -d swebench-verified \
+  -a eval_adapters.local:LocalCliAgent \
+  --ak agent=escoats \
+  --ak package_path=/Users/lizziecoats/UNC/fall-26/comp-590h/590h-final \
+  --ak env_file=/Users/lizziecoats/UNC/fall-26/comp-590h/590h-final/.env \
+  --env docker \
+  --n-tasks 50 \
+  --n-concurrent 1
