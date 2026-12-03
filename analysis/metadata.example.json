@@ -1,0 +1,15 @@
+{
+  "contributor": "YOUR_NAME",
+  "run_id": "UNIQUE_RUN_ID",
+  "started_at_utc": null,
+  "code_commit": "FULL_SOURCE_COMMIT_SHA",
+  "eval_commit": null,
+  "agent": "charlotte_team",
+  "model": "MODEL_DEPLOYMENT",
+  "dataset": "swebench-verified",
+  "dataset_version": null,
+  "task_ids": [],
+  "command": "EXACT_COMMAND_WITHOUT_CREDENTIALS",
+  "external_artifacts": [],
+  "notes": ""
+}
