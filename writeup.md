@@ -1,24 +1,38 @@
-# Evaluation Metrics
+# COMP 590H Final Project: Single vs. Multi-Agent Performance
+__Authors__: [Lizzie Coats](github.com/escoats) & [Charlotte Tsui](github.c)
 
-Each harness ran the same 50 tasks from `swebench-verified`.
+_Research question_: can a team of three agents with specific roles (planner, executor, and code reviewer) achieve a higher pass rate on SWEBench evaluations than a single general agent? 
 
-Model: `gpt-5.6-luna`
+_Hypothesis_: the three-agent team will yield a higher pass rate, but a longer execution time, than the single agent.
 
+We ran two harnesses using `gpt-5.6-luna` agianst the first 50 evals in the `swebench-verified` dataset.
 
-Research question: can a team of three agents with specific roles (planner, executor, and code reviewer) achieve a higher pass rate on SWEBench evaluations than a single general agent? 
+This experiment was motivated by findings from [MetaGPT](https://arxiv.org/pdf/2308.00352), a multi-agent framework that mimics the division of responsibilities within software development teams.
 
-This experiment was motivated by findings in TODO: [paper](link)
+We implemented a simplified version with three specialized roles:
+- Planner: Analyzes tasks and develops implementation strategies.
+- Executor: Implements the proposed solutions.
+- Code Reviewer: Evaluates code quality and correctness.
 
-Hypothesis: the three-agent team will yield a higher pass rate, but a longer execution time, than the single agent.
 
 We investigated token use, time to complete, and task pass rate.
 
 
-## Experimental Harness
+## Agent Setup
+### Single-Agent Harness
+```mermaid 
+flowchart LR
+    A([Task]) --> B[Agent Works]
+    B --> C([End Execution])
 
-#### Workflow
+    classDef agent fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+    class B agent
+```
+No system prompt.
+
+### Three-Agent Harness
 ```mermaid
-flowchart TD
+flowchart LR
     A([Task]) --> B[Planner Agent]
     B -->|Creates plan| C[Executor Agent]
     C -->|Implements solution| D[Code Reviewer Agent]
@@ -32,7 +46,6 @@ flowchart TD
     class B,C,D agent
 ```
 
-#### System Prompts
 Role | System Prompt | Tools Available |
 -----  | -------- | -------- | 
 Planner | Inspect the task and available files. Do not implement changes. | `read_file`, `web_search`
@@ -42,15 +55,14 @@ Reviewer | Inspect files against the original task and plan. Do not edit files. 
 
 
 ## Results
-The three-agent harness performed significantly better than the single agent, but its runtime was substantially longer.
+The three-agent harness performed significantly better than the single agent, but its runtime and token use was substantially higher.
 
 
-Per eval-suite run:
 
-Harness | Average task pass rate | Average runtime | Average token use |
-------- | ------------------| -------------| --|
-Single agent | TODO:  DATA HERE |  |
-Three-agent team | TODO | 
+Harness | Average task pass rate | Average agent execution time per task (s)  | Mean input tokens / run | Mean cached input / run | Mean output tokens / run
+------- | ------------------| -------------| --| ---- | ----- |
+Single agent | 0.30 | 29.9 s | 4,193,113 | 3,477,689 | 66,938
+Three-agent team | 0.67 | 159.2 s | 36,052,574 | 30,004,549 | 338,426
 
 ## Next Steps
 
@@ -59,5 +71,5 @@ The experimental harness introduced several new factors that could have influenc
 - In the system prompt, instruct the single-agent harness to plan, execute, and perform code review before submitting its solution.
 - Run a broader sample of evaluations to examine if these results generalize across many task types
 
-## Evidence
-All ATIF trajectory logs from our evaluation runs are stored in `src/logs`. Instructions to run further evaluations can be found in [RUNNING_EVALS.md](RUNNING_EVALS.md)
+## Steps to Reproduce
+Instructions to run further evaluations on each harness setup can be found in [RUNNING_EVALS.md](RUNNING_EVALS.md)
