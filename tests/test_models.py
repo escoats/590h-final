@@ -1,13 +1,13 @@
 """Preserve per-run model selection after removing the Harbor dependency."""
 
-import asyncio
 import os
 from pathlib import Path
 
 import pytest
 
+from agents590.charlotte_team import TeamAgent
 from agents590.contracts import RunContext
-from agents590.krisj_starter import StarterAgent
+from agents590.escoats import EscoatsAgent
 
 
 @pytest.fixture(autouse=True)
@@ -28,7 +28,9 @@ def isolated_provider_environment(monkeypatch: pytest.MonkeyPatch) -> None:
         (None, None, "legacy-default", "legacy-default"),
     ],
 )
+@pytest.mark.parametrize("agent_type", [EscoatsAgent, TeamAgent])
 def test_per_run_model_precedes_environment_defaults(
+    agent_type: type[EscoatsAgent] | type[TeamAgent],
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     run_model: str | None,
@@ -43,23 +45,25 @@ def test_per_run_model_precedes_environment_defaults(
         if value is not None:
             monkeypatch.setenv(name, value)
     context = RunContext(cwd=tmp_path, model=run_model)
-    assert StarterAgent().provider_settings(context).model == expected
+    assert agent_type().provider_settings(context).model == expected
 
 
 @pytest.mark.parametrize("model", ["", " ", "openai/", "anthropic/model", "azure/model"])
+@pytest.mark.parametrize("agent_type", [EscoatsAgent, TeamAgent])
 def test_invalid_explicit_model_never_falls_back(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, model: str
+    agent_type: type[EscoatsAgent] | type[TeamAgent],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    model: str,
 ) -> None:
     monkeypatch.setenv("OPENAI_MODEL", "working-default")
     with pytest.raises(ValueError):
-        StarterAgent().provider_settings(RunContext(cwd=tmp_path, model=model))
+        agent_type().provider_settings(RunContext(cwd=tmp_path, model=model))
 
 
-def test_missing_model_fails(tmp_path: Path) -> None:
+@pytest.mark.parametrize("agent_type", [EscoatsAgent, TeamAgent])
+def test_missing_model_fails(
+    tmp_path: Path, agent_type: type[EscoatsAgent] | type[TeamAgent]
+) -> None:
     with pytest.raises(ValueError, match="OPENAI_MODEL"):
-        StarterAgent().provider_settings(RunContext(cwd=tmp_path))
-
-
-def test_starter_loop_is_still_a_scaffold(tmp_path: Path) -> None:
-    with pytest.raises(NotImplementedError):
-        asyncio.run(StarterAgent().run("test", RunContext(cwd=tmp_path)))
+        agent_type().provider_settings(RunContext(cwd=tmp_path))
