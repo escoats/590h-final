@@ -55,7 +55,7 @@ Reviewer | Inspect files against the original task and plan. Do not edit files. 
 
 
 ## Results
-The three-agent harness performed significantly better than the single agent, but its runtime and token use was substantially higher.
+We ran the control agent 7 times and the multi-agent 3 times against the 50 eval tasks. The three-agent harness performed significantly better than the single agent, but its runtime and token use was substantially higher.
 
 
 
